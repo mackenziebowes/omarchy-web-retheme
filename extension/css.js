@@ -51,12 +51,19 @@ html ::placeholder{color:var(--owr-muted)!important}
   // the painted ones with data-owr-bg (0 page, 1 surface, 2 border-ish) / data-owr-grad.
   // Border colors are only forced where borders are conventional; many sites use
   // `border: 1px solid transparent` on buttons, which a global override would reveal.
+  // Media blend modes composite against the element's backdrop, which paint.js tags
+  // and the rules below recolor: a multiply photo (the usual "knock the white studio
+  // background out into the card" trick, e.g. Nosto tiles) against a dark surface
+  // crushes to black. Under dark schemes, force normal compositing on media so
+  // images render exactly as authored. Light schemes keep the backdrop light, where
+  // multiply already looks as intended, so the reset is omitted there.
   return `${soft}
 html *:not(svg *):not(svg){color:var(--owr-fg)!important;text-shadow:none!important}
 html [data-owr-bg="0"]{background-color:var(--owr-bg)!important}
 html [data-owr-bg="1"]{background-color:var(--owr-bg-alt)!important}
 html [data-owr-bg="2"]{background-color:var(--owr-border)!important}
 html [data-owr-grad]{background-image:none!important}
+${scheme === "dark" ? "html :is(img,video,canvas,picture){mix-blend-mode:normal!important;background-blend-mode:normal!important}\n" : ""}
 html :is(small,figcaption,caption,time,label,legend,summary,sub,sup,cite){color:var(--owr-fg-dim)!important}
 html :is(pre,table,td,th,details,fieldset,blockquote,hr,input,textarea,select){border-color:var(--owr-border)!important}
 html :is(button,input[type=submit],input[type=button]):hover{border-color:var(--owr-accent)!important}
